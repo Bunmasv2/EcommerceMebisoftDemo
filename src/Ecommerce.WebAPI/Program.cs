@@ -2,6 +2,10 @@ using DotNetEnv;
 using Ecommerce.Application;
 using Ecommerce.Infrastructure;
 using Ecommerce.Infrastructure.Persistence.Configurations;
+using Ecommerce.WebAPI.Endpoints;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 Env.TraversePath().Load();
 
@@ -15,6 +19,32 @@ builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
+// ─── Authentication & Authorization ─────────────────────────────────────────
+var jwtSecret = Environment.GetEnvironmentVariable("JWT_SECRET") ?? "fallback_secret_key_needs_to_be_long_enough_for_hmac_sha256";
+var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? "Ecommerce.API";
+var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? "Ecommerce.Client";
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
+        };
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("RequireAdminRole", policy => policy.RequireRole("Admin"));
+    options.AddPolicy("RequireUserRole", policy => policy.RequireRole("User"));
+});
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApi();
 
@@ -22,12 +52,13 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    // Dùng built-in .NET 10 OpenAPI thay vì Swashbuckle (tương thích với net10.0)
     app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapGet("/health", () => Results.Ok(new
 {
     Status = "Healthy",
@@ -37,7 +68,6 @@ app.MapGet("/health", () => Results.Ok(new
 .WithName("HealthCheck")
 .WithTags("System");
 
-// TODO: Register feature endpoint groups (Products, Orders, Auth...)
-// app.MapGroup("/api/v1").MapProductEndpoints();
+app.MapAuthEndpoints();
 
 app.Run();
