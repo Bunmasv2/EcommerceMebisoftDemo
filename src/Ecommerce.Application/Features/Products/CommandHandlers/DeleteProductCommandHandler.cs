@@ -22,7 +22,6 @@ public class DeleteProductCommandHandler : IRequestHandler<DeleteProductCommand,
 
     public async Task<bool> Handle(DeleteProductCommand request, CancellationToken cancellationToken)
     {
-        // Kiểm tra quyền Admin
         if (!_currentUser.IsAdmin)
         {
             throw new UnauthorizedAccessException("Bạn không có quyền xóa sản phẩm. Chỉ Admin mới có thể xóa sản phẩm.");
@@ -40,7 +39,6 @@ public class DeleteProductCommandHandler : IRequestHandler<DeleteProductCommand,
             throw new InvalidOperationException("Sản phẩm đã bị xóa và không thể xóa lại.");
         }
 
-        // Soft Delete: Đánh dấu sản phẩm là đã xóa
         product.IsDeleted = true;
         product.DeletedAt = DateTimeOffset.UtcNow;
 

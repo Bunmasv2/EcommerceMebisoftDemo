@@ -23,7 +23,7 @@ public class LoginUserCommandHandler : IRequestHandler<Commands.LoginUserCommand
     public async Task<AuthResponse> Handle(Commands.LoginUserCommand request, CancellationToken cancellationToken)
     {
         var user = await _userRepository.GetByEmailAsync(request.Email, cancellationToken);
-        
+
         if (user is null)
         {
             throw new UnauthorizedAccessException("Invalid email or password.");

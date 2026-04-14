@@ -44,5 +44,6 @@ app.MapGet("/health", () => Results.Ok(new
 
 app.MapAuthEndpoints();
 app.MapProductEndpoints();
+app.MapCartEndpoints();
 
 app.Run();

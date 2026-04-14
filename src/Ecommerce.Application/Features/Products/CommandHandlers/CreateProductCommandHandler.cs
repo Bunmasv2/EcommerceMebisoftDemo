@@ -27,13 +27,11 @@ public class CreateProductCommandHandler : IRequestHandler<CreateProductCommand,
 
     public async Task<ProductDto> Handle(CreateProductCommand request, CancellationToken cancellationToken)
     {
-        // Kiểm tra quyền Admin
         if (!_currentUser.IsAdmin)
         {
             throw new UnauthorizedAccessException("Bạn không có quyền tạo sản phẩm. Chỉ Admin mới có thể tạo sản phẩm.");
         }
 
-        // Kiểm tra danh mục tồn tại (sửa bug: trước đây kiểm tra trên productRepository)
         var category = await _categoryRepository.GetByIdAsync(request.CategoryId, cancellationToken);
         if (category is null)
         {

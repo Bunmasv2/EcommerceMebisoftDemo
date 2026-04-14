@@ -26,7 +26,6 @@ public class UpdateProductCommandHandler : IRequestHandler<UpdateProductCommand,
 
     public async Task<ProductDto> Handle(UpdateProductCommand request, CancellationToken cancellationToken)
     {
-        // Kiểm tra quyền Admin
         if (!_currentUser.IsAdmin)
         {
             throw new UnauthorizedAccessException("Bạn không có quyền cập nhật sản phẩm. Chỉ Admin mới có thể cập nhật sản phẩm.");
@@ -39,7 +38,6 @@ public class UpdateProductCommandHandler : IRequestHandler<UpdateProductCommand,
             throw new KeyNotFoundException($"Sản phẩm với ID {request.Id} không tồn tại.");
         }
 
-        // Kiểm tra danh mục tồn tại nếu thay đổi (sửa bug: dùng categoryRepository)
         string categoryName = "";
         if (product.CategoryId != request.CategoryId)
         {
@@ -56,7 +54,6 @@ public class UpdateProductCommandHandler : IRequestHandler<UpdateProductCommand,
             categoryName = category?.Name ?? "";
         }
 
-        // Cập nhật thông tin sản phẩm
         product.Name = request.Name;
         product.Description = request.Description;
         product.Price = request.Price;
