@@ -1,5 +1,4 @@
 using Ecommerce.Application.Common.Interfaces;
-using Ecommerce.Domain.Common;
 using Ecommerce.Infrastructure.Persistence;
 using Ecommerce.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -26,10 +25,15 @@ public static class DependencyInjection
                     errorNumbersToAdd: null);
             }));
 
-        services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
+        // Unit of Work
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ApplicationDbContext>());
-        services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
+        // Entity-specific Repositories
+        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<ICategoryRepository, CategoryRepository>();
+
+        // Security
         services.AddScoped<IPasswordHasher, Ecommerce.Infrastructure.Security.PasswordHasher>();
         services.AddScoped<IJwtProvider, Ecommerce.Infrastructure.Security.JwtProvider>();
 

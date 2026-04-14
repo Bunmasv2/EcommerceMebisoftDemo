@@ -3,14 +3,6 @@ using Ecommerce.WebAPI.Common.Exceptions;
 
 namespace Ecommerce.WebAPI.Middleware;
 
-
-
-
-
-
-
-
-
 public class ExceptionHandlingMiddleware
 {
     private readonly RequestDelegate _next;
@@ -21,13 +13,6 @@ public class ExceptionHandlingMiddleware
         _next = next;
         _logger = logger;
     }
-
-
-
-
-
-
-
     public async Task InvokeAsync(HttpContext context)
     {
         try
@@ -40,28 +25,13 @@ public class ExceptionHandlingMiddleware
             await HandleExceptionAsync(context, ex);
         }
     }
-
-
-
-
-
-
-
     private static Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
         context.Response.ContentType = "application/json";
 
-        // If it is an ErrorException, get the status code from the exception
         if (exception is ErrorException errorException)
         {
             context.Response.StatusCode = errorException.StatusCode;
-
-
-
-
-
-
-
             var result = JsonSerializer.Serialize(new
             {
                 StatusCode = errorException.StatusCode,
@@ -74,13 +44,13 @@ public class ExceptionHandlingMiddleware
         var statusCode = StatusCodes.Status500InternalServerError;
         var message = "Đã xảy ra lỗi không xác định từ hệ thống.";
         var errorCode = "INTERNAL_SERVER_ERROR";
-
-
-
-
-
         switch (exception)
         {
+            case KeyNotFoundException:
+                statusCode = StatusCodes.Status404NotFound;
+                message = exception.Message;
+                errorCode = "NOT_FOUND";
+                break;
             case UnauthorizedAccessException:
                 statusCode = StatusCodes.Status401Unauthorized;
                 message = exception.Message;
@@ -101,16 +71,14 @@ public class ExceptionHandlingMiddleware
                 message = exception.Message;
                 errorCode = "INVALID_ARGUMENT";
                 break;
-            case KeyNotFoundException:
-                statusCode = StatusCodes.Status404NotFound;
-                message = "Không tìm thấy dữ liệu yêu cầu.";
-                errorCode = "NOT_FOUND";
+            case ArgumentException:
+                statusCode = StatusCodes.Status400BadRequest;
+                message = exception.Message;
+                errorCode = "INVALID_ARGUMENT";
                 break;
         }
 
         context.Response.StatusCode = statusCode;
-
-
         var errorResult = JsonSerializer.Serialize(new
         {
             StatusCode = statusCode,

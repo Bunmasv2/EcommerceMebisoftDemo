@@ -5,8 +5,6 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace Ecommerce.Infrastructure;
 
-// Được EF Core tự động phát hiện khi chạy lệnh CLI (dotnet ef migrations/database update)
-// mà không cần startup project, vì EF CLI không chạy Program.cs
 public class ApplicationDbContextFactory : IDesignTimeDbContextFactory<ApplicationDbContext>
 {
     public ApplicationDbContext CreateDbContext(string[] args)

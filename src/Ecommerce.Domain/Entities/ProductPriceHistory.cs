@@ -8,5 +8,5 @@ public class ProductPriceHistory : BaseEntity
     public decimal OldPrice { get; set; }
     public decimal NewPrice { get; set; }
 
-    public Product Product { get; set; } = null!;
+    public Product? Product;
 }

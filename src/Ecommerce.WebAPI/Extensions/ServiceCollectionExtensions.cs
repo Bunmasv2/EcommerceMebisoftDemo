@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Ecommerce.Application.Common.Interfaces;
+using Ecommerce.WebAPI.Services;
 
 namespace Ecommerce.WebAPI.Extensions;
 
@@ -34,7 +36,9 @@ public static class ServiceCollectionExtensions
             options.AddPolicy("RequireUserRole", policy => policy.RequireRole("User"));
         });
 
-        // Add standard web services
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUser, CurrentUserService>();
+
         services.AddEndpointsApiExplorer();
         services.AddOpenApi();
 
