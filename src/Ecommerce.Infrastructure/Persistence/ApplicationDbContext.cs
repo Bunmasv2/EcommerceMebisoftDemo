@@ -2,10 +2,11 @@ using Ecommerce.Application.Common.Interfaces;
 using Ecommerce.Domain.Common;
 using Ecommerce.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Ecommerce.Infrastructure.Persistence;
 
-public class ApplicationDbContext : DbContext, IApplicationDbContext, IUnitOfWork
+public class ApplicationDbContext : DbContext, IUnitOfWork
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
         : base(options)
@@ -30,24 +31,13 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext, IUnitOfWor
     public DbSet<PointTransaction> PointTransactions => Set<PointTransaction>();
     public DbSet<Review> Reviews => Set<Review>();
 
-    IQueryable<User> IApplicationDbContext.Users => Users.AsQueryable();
-    IQueryable<Category> IApplicationDbContext.Categories => Categories.AsQueryable();
-    IQueryable<Product> IApplicationDbContext.Products => Products.AsQueryable();
-    IQueryable<ProductImage> IApplicationDbContext.ProductImages => ProductImages.AsQueryable();
-    IQueryable<ProductPriceHistory> IApplicationDbContext.ProductPriceHistories => ProductPriceHistories.AsQueryable();
-    IQueryable<ProductVariant> IApplicationDbContext.ProductVariants => ProductVariants.AsQueryable();
-    IQueryable<VariantOption> IApplicationDbContext.VariantOptions => VariantOptions.AsQueryable();
-    IQueryable<VariantValue> IApplicationDbContext.VariantValues => VariantValues.AsQueryable();
-    IQueryable<Cart> IApplicationDbContext.Carts => Carts.AsQueryable();
-    IQueryable<CartItem> IApplicationDbContext.CartItems => CartItems.AsQueryable();
-    IQueryable<Coupon> IApplicationDbContext.Coupons => Coupons.AsQueryable();
-    IQueryable<CouponUsage> IApplicationDbContext.CouponUsages => CouponUsages.AsQueryable();
-    IQueryable<Order> IApplicationDbContext.Orders => Orders.AsQueryable();
-    IQueryable<OrderItem> IApplicationDbContext.OrderItems => OrderItems.AsQueryable();
-    IQueryable<OrderStatusHistory> IApplicationDbContext.OrderStatusHistories => OrderStatusHistories.AsQueryable();
-    IQueryable<Payment> IApplicationDbContext.Payments => Payments.AsQueryable();
-    IQueryable<PointTransaction> IApplicationDbContext.PointTransactions => PointTransactions.AsQueryable();
-    IQueryable<Review> IApplicationDbContext.Reviews => Reviews.AsQueryable();
+    // protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    // {
+    //     base.OnConfiguring(optionsBuilder);
+
+    //     optionsBuilder.ConfigureWarnings(warnings =>
+    //         warnings.Ignore(CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning));
+    // }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

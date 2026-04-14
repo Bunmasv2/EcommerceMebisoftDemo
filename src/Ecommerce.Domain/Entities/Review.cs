@@ -12,5 +12,5 @@ public class Review : BaseEntity
 
     public Order Order { get; set; } = null!;
     public User User { get; set; } = null!;
-    public Product Product { get; set; } = null!;
+    public Product? Product;
 }

@@ -18,7 +18,6 @@ builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
-// Đăng ký toàn bộ các cấu hình (Auth, policy...) qua file Extension
 builder.Services.AddWebAPIServices();
 
 var app = builder.Build();
@@ -28,7 +27,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
@@ -44,5 +43,7 @@ app.MapGet("/health", () => Results.Ok(new
 .WithTags("System");
 
 app.MapAuthEndpoints();
+app.MapProductEndpoints();
+app.MapCartEndpoints();
 
 app.Run();

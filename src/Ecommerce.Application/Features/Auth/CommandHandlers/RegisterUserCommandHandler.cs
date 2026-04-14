@@ -3,31 +3,28 @@ using Ecommerce.Application.Features.Auth.DTOs;
 using Ecommerce.Domain.Entities;
 using MediatR;
 
-namespace Ecommerce.Application.Features.Auth.Commands;
+namespace Ecommerce.Application.Features.Auth.CommandHandlers;
 
-public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, AuthResponse>
+public class RegisterUserCommandHandler : IRequestHandler<Commands.RegisterUserCommand, AuthResponse>
 {
-    private readonly IApplicationDbContext _context;
-    private readonly IRepository<User> _userRepository;
+    private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IJwtProvider _jwtProvider;
     private readonly IUnitOfWork _unitOfWork;
 
     public RegisterUserCommandHandler(
-        IApplicationDbContext context,
-        IRepository<User> userRepository,
+        IUserRepository userRepository,
         IPasswordHasher passwordHasher,
         IJwtProvider jwtProvider,
         IUnitOfWork unitOfWork)
     {
-        _context = context;
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
         _jwtProvider = jwtProvider;
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<AuthResponse> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
+    public async Task<AuthResponse> Handle(Commands.RegisterUserCommand request, CancellationToken cancellationToken)
     {
         bool emailExists = await _userRepository.AnyAsync(u => u.Email == request.Email, cancellationToken);
         if (emailExists)

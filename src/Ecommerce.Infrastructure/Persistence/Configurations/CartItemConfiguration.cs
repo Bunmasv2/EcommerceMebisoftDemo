@@ -11,7 +11,7 @@ public class CartItemConfiguration : IEntityTypeConfiguration<CartItem>
         builder.ToTable("CartItems");
 
         builder.HasKey(ci => ci.Id);
-        builder.Property(ci => ci.Id).HasDefaultValueSql("newid()");
+        builder.Property(ci => ci.Id).ValueGeneratedNever();
         builder.Property(ci => ci.Quantity).HasDefaultValue(1);
 
         // CHECK CONSTRAINT: Quantity > 0
@@ -27,6 +27,13 @@ public class CartItemConfiguration : IEntityTypeConfiguration<CartItem>
             .WithMany(p => p.CartItems)
             .HasForeignKey(ci => ci.ProductId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(ci => new { ci.CartId, ci.ProductId }).IsUnique();
+        builder.HasOne(ci => ci.Product)
+            .WithMany(p => p.CartItems)
+            .HasForeignKey(ci => ci.ProductId)
+            .OnDelete(DeleteBehavior.Restrict)
+            .IsRequired(false);
 
         builder.Property(ci => ci.CreatedBy).HasMaxLength(int.MaxValue);
         builder.Property(ci => ci.LastModifiedBy).HasMaxLength(int.MaxValue);
