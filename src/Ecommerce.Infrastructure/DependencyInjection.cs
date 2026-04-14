@@ -30,6 +30,9 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ApplicationDbContext>());
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
+        services.AddScoped<IPasswordHasher, Ecommerce.Infrastructure.Security.PasswordHasher>();
+        services.AddScoped<IJwtProvider, Ecommerce.Infrastructure.Security.JwtProvider>();
+
         return services;
     }
 }

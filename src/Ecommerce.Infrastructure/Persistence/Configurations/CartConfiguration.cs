@@ -13,6 +13,9 @@ public class CartConfiguration : IEntityTypeConfiguration<Cart>
         builder.HasKey(c => c.Id);
         builder.Property(c => c.Id).HasDefaultValueSql("newid()");
 
+        builder.Property(c => c.SessionId).HasMaxLength(100);
+        builder.HasIndex(c => c.SessionId);
+
         builder.HasOne(c => c.User)
             .WithOne(u => u.Cart)
             .HasForeignKey<Cart>(c => c.UserId)

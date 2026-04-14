@@ -2,6 +2,9 @@ using DotNetEnv;
 using Ecommerce.Application;
 using Ecommerce.Infrastructure;
 using Ecommerce.Infrastructure.Persistence.Configurations;
+using Ecommerce.WebAPI.Endpoints;
+using Ecommerce.WebAPI.Extensions;
+using Ecommerce.WebAPI.Middleware;
 
 Env.TraversePath().Load();
 
@@ -15,19 +18,22 @@ builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddOpenApi();
+// Đăng ký toàn bộ các cấu hình (Auth, policy...) qua file Extension
+builder.Services.AddWebAPIServices();
 
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    // Dùng built-in .NET 10 OpenAPI thay vì Swashbuckle (tương thích với net10.0)
     app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
 
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapGet("/health", () => Results.Ok(new
 {
     Status = "Healthy",
@@ -37,7 +43,6 @@ app.MapGet("/health", () => Results.Ok(new
 .WithName("HealthCheck")
 .WithTags("System");
 
-// TODO: Register feature endpoint groups (Products, Orders, Auth...)
-// app.MapGroup("/api/v1").MapProductEndpoints();
+app.MapAuthEndpoints();
 
 app.Run();
